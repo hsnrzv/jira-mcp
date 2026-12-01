@@ -32,8 +32,24 @@ func (c *Client) CreateIssue(ctx context.Context, req CreateIssueRequest) (*Crea
 	if err := c.checkWriteProject(req.Fields.Project.Key); err != nil {
 		return nil, err
 	}
+	var body any = req
+	if req.Fields.EpicKey != "" {
+		epic, err := c.checkEpicKey(req.Fields.EpicKey)
+		if err != nil {
+			return nil, err
+		}
+		field, err := c.epicLinkFieldID(ctx)
+		if err != nil {
+			return nil, err
+		}
+		fields, err := withCustomField(req.Fields, field, epic)
+		if err != nil {
+			return nil, err
+		}
+		body = map[string]any{"fields": fields}
+	}
 	var out CreateIssueResponse
-	if err := c.doWrite(ctx, "POST", "/rest/api/2/issue", req, &out); err != nil {
+	if err := c.doWrite(ctx, "POST", "/rest/api/2/issue", body, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -42,6 +58,26 @@ func (c *Client) CreateIssue(ctx context.Context, req CreateIssueRequest) (*Crea
 func (c *Client) UpdateIssue(ctx context.Context, issueKey string, req UpdateIssueRequest) error {
 	if err := c.checkWriteIssue(issueKey); err != nil {
 		return err
+	}
+	if req.EpicKey != nil {
+		var epic any // nil clears the Epic Link
+		if strings.TrimSpace(*req.EpicKey) != "" {
+			key, err := c.checkEpicKey(*req.EpicKey)
+			if err != nil {
+				return err
+			}
+			epic = key
+		}
+		field, err := c.epicLinkFieldID(ctx)
+		if err != nil {
+			return err
+		}
+		fields := make(map[string]any, len(req.Fields)+1)
+		for k, v := range req.Fields {
+			fields[k] = v
+		}
+		fields[field] = epic
+		req.Fields = fields
 	}
 	return c.doWrite(ctx, "PUT", "/rest/api/2/issue/"+url.PathEscape(strings.TrimSpace(issueKey)), req, nil)
 }

@@ -32,6 +32,8 @@ func TestLoadFrom(t *testing.T) {
 		{"bad bool", with("JIRA_ENABLE_WRITE_TOOLS", "yes"), "JIRA_ENABLE_WRITE_TOOLS"},
 		{"bad timeout", with("JIRA_HTTP_TIMEOUT_SECONDS", "0"), "JIRA_HTTP_TIMEOUT_SECONDS"},
 		{"bad log level", with("LOG_LEVEL", "trace"), "LOG_LEVEL"},
+		{"valid epic field", with("JIRA_EPIC_LINK_FIELD", "customfield_10014"), ""},
+		{"bad epic field", with("JIRA_EPIC_LINK_FIELD", "Epic Link"), "JIRA_EPIC_LINK_FIELD"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

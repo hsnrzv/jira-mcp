@@ -13,10 +13,12 @@
 | `jira_list_boards` | GET `/rest/agile/1.0/board` | `project_key`, paging | `BoardPage` | Read |
 | `jira_list_board_sprints` | GET `/rest/agile/1.0/board/{id}/sprint` | `board_id`, `state`, paging | `SprintPage` | Read |
 | `jira_get_sprint_issues` | GET `/rest/agile/1.0/sprint/{id}/issue` | `sprint_id`, paging | `SearchResults` | Read |
-| `jira_create_issue` | POST `/rest/api/2/issue` | project, summary, type, … | `CreateIssueRequest/Response` | Write |
-| `jira_update_issue` | PUT `/rest/api/2/issue/{key}` | `issue_key`, fields | `UpdateIssueRequest` | Write |
+| `jira_create_issue` | POST `/rest/api/2/issue` (+ GET `/rest/api/2/field` once when `epic_key` is used) | project, summary, type, …, `epic_key` | `CreateIssueRequest/Response` | Write |
+| `jira_update_issue` | PUT `/rest/api/2/issue/{key}` (+ GET `/rest/api/2/field` once when `epic_key` is used) | `issue_key`, fields, `epic_key` | `UpdateIssueRequest` | Write |
 | `jira_add_comment` | POST `/rest/api/2/issue/{key}/comment` | `issue_key`, `body` | `AddCommentRequest`, `Comment` | Write |
 | `jira_transition_issue` | POST `/rest/api/2/issue/{key}/transitions` | `issue_key`, `transition_id`, `comment` | `TransitionIssueRequest` | Write |
+
+Epic Link: on Data Center the epic is stored in an instance-specific custom field. `epic_key` is written to `JIRA_EPIC_LINK_FIELD` if configured; otherwise the field whose `schema.custom` is `com.pyxis.greenhopper.jira:gh-epic-link` is discovered via `GET /rest/api/2/field` and cached for the process lifetime. On update an empty `epic_key` sends `null` (removes the link). The epic key is validated and must be in `JIRA_ALLOWED_PROJECTS`.
 
 Text fields use Jira wiki markup (API v2), not ADF. Errors: non-2xx responses decode to `JiraAPIError` (`errorMessages`, `errors`).
 

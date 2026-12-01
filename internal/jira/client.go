@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"sync"
 	"time"
 
 	"github.com/hsnrzv/jira-mcp/internal/config"
@@ -29,6 +30,9 @@ const (
 type Client struct {
 	cfg  *config.Config
 	http *http.Client
+
+	epicMu    sync.Mutex
+	epicField string
 }
 
 // NewClient builds a hardened HTTP client from cfg.

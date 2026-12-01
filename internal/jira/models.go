@@ -195,6 +195,8 @@ type CreateIssueFields struct {
 	Assignee    *User    `json:"assignee,omitempty"`
 	Labels      []string `json:"labels,omitempty"`
 	Components  []Named  `json:"components,omitempty"`
+	// EpicKey is sent via the instance-specific Epic Link custom field.
+	EpicKey string `json:"-"`
 }
 
 type CreateIssueRequest struct {
@@ -210,6 +212,8 @@ type CreateIssueResponse struct {
 // UpdateIssueRequest carries a partial field update.
 type UpdateIssueRequest struct {
 	Fields map[string]any `json:"fields"`
+	// EpicKey sets the Epic Link when non-nil; an empty string removes it.
+	EpicKey *string `json:"-"`
 }
 
 type TransitionRef struct {

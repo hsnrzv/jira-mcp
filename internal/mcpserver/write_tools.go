@@ -20,6 +20,7 @@ type createIssueInput struct {
 	Assignee    string   `json:"assignee,omitempty" jsonschema:"Assignee username"`
 	Labels      []string `json:"labels,omitempty" jsonschema:"Labels"`
 	Components  []string `json:"components,omitempty" jsonschema:"Component names"`
+	EpicKey     string   `json:"epic_key,omitempty" jsonschema:"Key of the epic to link the new issue to (Epic Link), e.g. PLAT-100"`
 }
 
 type updateIssueInput struct {
@@ -29,6 +30,7 @@ type updateIssueInput struct {
 	Priority    *string   `json:"priority,omitempty" jsonschema:"New priority name"`
 	Assignee    *string   `json:"assignee,omitempty" jsonschema:"New assignee username"`
 	Labels      *[]string `json:"labels,omitempty" jsonschema:"Replacement label set"`
+	EpicKey     *string   `json:"epic_key,omitempty" jsonschema:"Epic key to link the issue to (Epic Link); empty string removes the link"`
 }
 
 type addCommentInput struct {
@@ -51,6 +53,7 @@ func registerWriteTools(s *mcp.Server, c *jira.Client) {
 				IssueType:   jira.Named{Name: in.IssueType},
 				Description: in.Description,
 				Labels:      in.Labels,
+				EpicKey:     in.EpicKey,
 			}}
 			if in.Priority != "" {
 				req.Fields.Priority = &jira.Named{Name: in.Priority}
@@ -81,10 +84,10 @@ func registerWriteTools(s *mcp.Server, c *jira.Client) {
 			if in.Labels != nil {
 				f["labels"] = *in.Labels
 			}
-			if len(f) == 0 {
+			if len(f) == 0 && in.EpicKey == nil {
 				return nil, errNoFields
 			}
-			if err := c.UpdateIssue(ctx, in.IssueKey, jira.UpdateIssueRequest{Fields: f}); err != nil {
+			if err := c.UpdateIssue(ctx, in.IssueKey, jira.UpdateIssueRequest{Fields: f, EpicKey: in.EpicKey}); err != nil {
 				return nil, err
 			}
 			return map[string]string{"status": "updated", "issue_key": in.IssueKey}, nil

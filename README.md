@@ -106,6 +106,7 @@ Environment variables override the values saved by the setup wizard
 | `JIRA_ALLOWED_PROJECTS` | all | Comma-separated project keys, e.g. `PLAT,CORE` |
 | `JIRA_HTTP_TIMEOUT_SECONDS` | `30` | Per-request HTTP timeout |
 | `JIRA_CUSTOM_CA_CERT_PATH` | – | PEM file with an additional (e.g. corporate) root CA |
+| `JIRA_EPIC_LINK_FIELD` | auto-detected | Epic Link custom field id, e.g. `customfield_10014` |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` (JSON logs on stderr) |
 
 ## 🧰 Tools
@@ -123,8 +124,8 @@ Environment variables override the values saved by the setup wizard
 | `jira_list_boards` | read | Agile boards |
 | `jira_list_board_sprints` | read | Sprints of a board |
 | `jira_get_sprint_issues` | read | Issues in a sprint |
-| `jira_create_issue` | write | Create an issue |
-| `jira_update_issue` | write | Update fields of an issue |
+| `jira_create_issue` | write | Create an issue (optional `epic_key` sets the Epic Link) |
+| `jira_update_issue` | write | Update fields of an issue (`epic_key` sets the Epic Link, `""` removes it) |
 | `jira_add_comment` | write | Comment on an issue |
 | `jira_transition_issue` | write | Move an issue through its workflow |
 

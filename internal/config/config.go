@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/url"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -19,8 +20,11 @@ type Config struct {
 	AllowedProjects  []string
 	HTTPTimeoutSec   int
 	CustomCACertPath string
+	EpicLinkField    string
 	LogLevel         slog.Level
 }
+
+var customFieldRe = regexp.MustCompile(`^customfield_[0-9]+$`)
 
 // Load reads configuration from the process environment.
 func Load() (*Config, error) {
@@ -71,6 +75,14 @@ func LoadFrom(getenv func(string) string) (*Config, error) {
 
 	c.CustomCACertPath = strings.TrimSpace(getenv("JIRA_CUSTOM_CA_CERT_PATH"))
 
+	if v := strings.TrimSpace(getenv("JIRA_EPIC_LINK_FIELD")); v != "" {
+		if !customFieldRe.MatchString(v) {
+			errs = append(errs, errors.New("JIRA_EPIC_LINK_FIELD must look like customfield_10014"))
+		} else {
+			c.EpicLinkField = v
+		}
+	}
+
 	if v := strings.TrimSpace(getenv("LOG_LEVEL")); v != "" {
 		switch strings.ToLower(v) {
 		case "debug":
@@ -113,8 +125,8 @@ func (c *Config) String() string {
 	if c.PersonalToken != "" {
 		tok = "[REDACTED]"
 	}
-	return fmt.Sprintf("Config{JiraURL:%s PersonalToken:%s EnableWriteTools:%t AllowedProjects:%v HTTPTimeoutSec:%d CustomCACertPath:%q LogLevel:%s}",
-		c.JiraURL, tok, c.EnableWriteTools, c.AllowedProjects, c.HTTPTimeoutSec, c.CustomCACertPath, c.LogLevel)
+	return fmt.Sprintf("Config{JiraURL:%s PersonalToken:%s EnableWriteTools:%t AllowedProjects:%v HTTPTimeoutSec:%d CustomCACertPath:%q EpicLinkField:%q LogLevel:%s}",
+		c.JiraURL, tok, c.EnableWriteTools, c.AllowedProjects, c.HTTPTimeoutSec, c.CustomCACertPath, c.EpicLinkField, c.LogLevel)
 }
 
 // GoString prevents %#v from leaking the token.
